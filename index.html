@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinique Première — Lomé, Togo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --navy:       #07101F;
+  --navy2:      #0D1828;
+  --navy3:      #111F33;
+  --card:       #0E1929;
+  --card2:      #13202F;
+  --accent:     #3B82F6;
+  --accent2:    #60A5FA;
+  --accent3:    #93C5FD;
+  --glow:       rgba(59,130,246,0.18);
+  --glow2:      rgba(59,130,246,0.08);
+  --green:      #22C55E;
+  --red:        #EF4444;
+  --white:      #F8FAFC;
+  --muted:      #8BA3BE;
+  --muted2:     #5A7A9A;
+  --border:     rgba(59,130,246,0.12);
+  --border2:    rgba(255,255,255,0.06);
+  --gold:       #F59E0B;
+}
+
+html { scroll-behavior:smooth; font-size:16px; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+::selection { background: rgba(59,130,246,0.3); color: var(--white); }
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(32px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+@keyframes float {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50%      { transform:translateY(-14px) rotate(1deg); }
+}
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(34,197,94,0.4); }
+  50%      { opacity:.7; box-shadow:0 0 0 6px rgba(34,197,94,0); }
+}
+@keyframes shimmer {
+  0%   { background-position: 200% center; }
+  100% { background-position:-200% center; }
+}
+@keyframes rotateSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes blink {
+  0%,100% { opacity:1; }
+  50%      { opacity:0; }
+}
+@keyframes slideRight {
+  from { transform: translateX(-100%); opacity:0; }
+  to   { transform: translateX(0); opacity:1; }
+}
+@keyframes countUp {
+  from { opacity:0; transform: scale(0.8); }
+  to   { opacity:1; transform: scale(1); }
+}
+
+.anim-fade-up    { animation: fadeUp  0.7s cubic-bezier(.16,1,.3,1) forwards; }
+.anim-fade-up-2  { animation: fadeUp  0.7s cubic-bezier(.16,1,.3,1) 0.15s forwards; opacity:0; }
+.anim-fade-up-3  { animation: fadeUp  0.7s cubic-bezier(.16,1,.3,1) 0.3s forwards; opacity:0; }
+.anim-fade-up-4  { animation: fadeUp  0.7s cubic-bezier(.16,1,.3,1) 0.45s forwards; opacity:0; }
+.float           { animation: float 5s ease-in-out infinite; }
+
+/* ═══════════════════════════════════════════════
+   NOISE TEXTURE OVERLAY
+═══════════════════════════════════════════════ */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:.5; pointer-events:none;
+}
+
+/* ═══════════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════════ */
+#navbar {
+  position: fixed; top:0; left:0; right:0; z-index:1000;
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 1.1rem 3rem;
+  transition: all 0.4s ease;
+}
+#navbar.scrolled {
+  background: rgba(7,16,31,0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 3rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.nav-brand {
+  display:flex; align-items:center; gap:12px;
+  text-decoration:none;
+}
+.nav-logo {
+  width:40px; height:40px; border-radius:12px;
+  background: linear-gradient(135deg, var(--accent), #1D4ED8);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+  box-shadow: 0 4px 16px var(--glow);
+  position:relative; overflow:hidden;
+}
+.nav-logo::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+}
+.nav-brand-name {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.15rem; font-weight:600;
+  letter-spacing:.8px; color:var(--white);
+  line-height:1.1;
+}
+.nav-brand-sub {
+  font-size:.62rem; color:var(--muted);
+  letter-spacing:2px; text-transform:uppercase;
+}
+
+.nav-links {
+  display:flex; align-items:center; gap:2.5rem;
+  list-style:none;
+}
+.nav-links a {
+  font-size:.82rem; color:var(--muted);
+  text-decoration:none; letter-spacing:.4px;
+  position:relative; padding-bottom:3px;
+  transition:color .2s;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:0; left:0;
+  width:0; height:1.5px; background:var(--accent2);
+  transition:width .25s ease;
+}
+.nav-links a:hover { color:var(--white); }
+.nav-links a:hover::after { width:100%; }
+
+.nav-btn {
+  background: linear-gradient(135deg, var(--accent), #1D4ED8);
+  color:#fff; border:none; border-radius:8px;
+  padding:.55rem 1.4rem; font-size:.82rem; font-weight:500;
+  cursor:pointer; letter-spacing:.3px;
+  font-family:'Outfit',sans-serif;
+  box-shadow: 0 4px 16px var(--glow);
+  transition: transform .15s, box-shadow .15s;
+  position:relative; overflow:hidden;
+}
+.nav-btn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);
+}
+.nav-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px var(--glow); }
+
+/* hamburger */
+.hamburger {
+  display:none; flex-direction:column; gap:5px;
+  background:none; border:none; cursor:pointer; padding:4px;
+}
+.hamburger span {
+  display:block; width:22px; height:1.5px;
+  background:var(--accent2); border-radius:2px;
+  transition:all .3s ease;
+}
+.hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(4.5px,4.5px); }
+.hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(4.5px,-4.5px); }
+
+/* mobile menu */
+.mobile-menu {
+  display:none; flex-direction:column;
+  position:fixed; top:64px; left:0; right:0;
+  background:rgba(7,16,31,0.97);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:1.5rem 2rem; z-index:999;
+}
+.mobile-menu.open { display:flex; }
+.mobile-menu a {
+  color:var(--muted); text-decoration:none;
+  padding:.85rem 0; font-size:1rem;
+  border-bottom:1px solid var(--border2);
+  transition:color .2s;
+}
+.mobile-menu a:hover { color:var(--white); }
+.mobile-menu .m-btn {
+  margin-top:1rem; background:linear-gradient(135deg,var(--accent),#1D4ED8);
+  color:#fff; text-align:center; padding:.75rem; border-radius:8px;
+  font-weight:500; border-bottom:none !important;
+}
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+#hero {
+  min-height:100vh; display:flex; align-items:center;
+  padding: 7rem 3rem 4rem;
+  position:relative; overflow:hidden;
+  background: radial-gradient(ellipse 80% 70% at 60% 40%, rgba(30,58,120,.35) 0%, transparent 70%),
+              var(--navy);
+}
+
+/* grid pattern */
+#hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events:none;
+}
+
+/* glow orbs */
+.orb {
+  position:absolute; border-radius:50%;
+  pointer-events:none; filter:blur(1px);
+}
+.orb-1 {
+  width:600px; height:600px;
+  right:-10%; top:-10%;
+  background:radial-gradient(circle, rgba(59,130,246,.07) 0%, transparent 70%);
+}
+.orb-2 {
+  width:300px; height:300px;
+  left:30%; bottom:10%;
+  background:radial-gradient(circle, rgba(96,165,250,.05) 0%, transparent 70%);
+}
+
+.hero-inner {
+  max-width:1240px; margin:0 auto; width:100%;
+  display:grid; grid-template-columns:1.1fr 0.9fr;
+  gap:4rem; align-items:center; position:relative; z-index:1;
+}
+
+/* HERO LEFT */
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid rgba(59,130,246,.2);
+  border-radius:40px; padding:.32rem 1rem;
+  font-size:.7rem; color:var(--accent3);
+  letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:1.5rem;
+  background:rgba(59,130,246,.05);
+  backdrop-filter:blur(8px);
+}
+.live-dot {
+  width:7px; height:7px; border-radius:50%;
+  background:var(--green); flex-shrink:0;
+  animation: pulse 2s ease infinite;
+}
+
+h1.hero-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(2.8rem,4.5vw,4.2rem);
+  font-weight:300; line-height:1.1;
+  margin-bottom:1.5rem; color:var(--white);
+}
+h1.hero-title em { font-style:italic; }
+h1.hero-title .shimmer-text {
+  font-weight:700;
+  background: linear-gradient(90deg, var(--accent2), var(--white), var(--accent3), var(--accent2));
+  background-size:300% auto;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+.hero-desc {
+  font-size:.95rem; color:var(--muted); line-height:1.9;
+  max-width:460px; margin-bottom:2.2rem; font-weight:300;
+}
+
+.hero-btns {
+  display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:3rem;
+}
+.btn-primary {
+  background:linear-gradient(135deg, var(--accent), #1D4ED8);
+  color:#fff; border:none; border-radius:10px;
+  padding:.85rem 2rem; font-size:.9rem; font-weight:500;
+  cursor:pointer; font-family:'Outfit',sans-serif;
+  box-shadow:0 8px 28px var(--glow);
+  transition:transform .15s, box-shadow .15s;
+  position:relative; overflow:hidden; letter-spacing:.3px;
+  text-decoration:none; display:inline-block;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 36px var(--glow); }
+
+.btn-secondary {
+  background:transparent; color:var(--white);
+  border:1px solid var(--border2); border-radius:10px;
+  padding:.85rem 2rem; font-size:.9rem;
+  cursor:pointer; font-family:'Outfit',sans-serif;
+  transition:border-color .2s, transform .15s;
+  letter-spacing:.3px;
+  text-decoration:none; display:inline-block;
+}
+.btn-secondary:hover { border-color:rgba(96,165,250,.4); transform:translateY(-2px); }
+
+.hero-stats {
+  display:flex; gap:2.5rem; flex-wrap:wrap;
+  padding-top:2rem;
+  border-top:1px solid var(--border2);
+}
+.stat-item {}
+.stat-val {
+  font-family:'Cormorant Garamond', serif;
+  font-size:2rem; font-weight:700;
+  color:var(--accent2); line-height:1;
+  margin-bottom:4px;
+}
+.stat-lbl {
+  font-size:.68rem; color:var(--muted2);
+  letter-spacing:1.5px; text-transform:uppercase;
+}
+
+/* HERO RIGHT — visual cards */
+.hero-right { position:relative; display:flex; align-items:center; justify-content:center; }
+
+.hero-main-card {
+  background:linear-gradient(135deg, rgba(14,25,41,.9), rgba(13,24,40,.95));
+  border:1px solid rgba(59,130,246,.15);
+  border-radius:24px; padding:2rem 1.8rem;
+  width:100%; max-width:340px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 24px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+  animation: float 5s ease-in-out infinite;
+}
+
+.hmc-header {
+  display:flex; align-items:center; gap:12px; margin-bottom:1.5rem;
+  padding-bottom:1.2rem; border-bottom:1px solid var(--border2);
+}
+.hmc-icon {
+  width:48px; height:48px; border-radius:12px;
+  background:linear-gradient(135deg, var(--accent), #1D4ED8);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px;
+  box-shadow:0 4px 16px var(--glow);
+}
+.hmc-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem; font-weight:600; margin-bottom:2px;
+}
+.hmc-sub { font-size:.72rem; color:var(--muted); letter-spacing:.5px; }
+
+.hmc-doc-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.8rem 0; border-bottom:1px solid var(--border2);
+}
+.hmc-doc-row:last-of-type { border-bottom:none; }
+.doc-left { display:flex; align-items:center; gap:10px; }
+.doc-avatar {
+  width:36px; height:36px; border-radius:10px;
+  background:rgba(59,130,246,.1); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.doc-name { font-size:.85rem; font-weight:500; margin-bottom:1px; }
+.doc-spec { font-size:.7rem; color:var(--muted); }
+.avail-badge {
+  font-size:.68rem; border-radius:20px; padding:3px 10px; font-weight:500;
+}
+.avail-badge.green { background:rgba(34,197,94,.12); color:var(--green); }
+.avail-badge.red   { background:rgba(239,68,68,.12);  color:var(--red); }
+
+/* floating mini cards */
+.card-float-1 {
+  position:absolute; left:-50px; top:10%;
+  background:rgba(14,25,41,.95);
+  border:1px solid rgba(59,130,246,.2);
+  border-radius:14px; padding:.9rem 1.1rem;
+  backdrop-filter:blur(12px);
+  box-shadow:0 12px 40px rgba(0,0,0,.4);
+  animation:float 6s ease-in-out 1s infinite;
+  min-width:150px;
+}
+.card-float-2 {
+  position:absolute; right:-30px; bottom:8%;
+  background:rgba(14,25,41,.95);
+  border:1px solid rgba(34,197,94,.2);
+  border-radius:14px; padding:.9rem 1.1rem;
+  backdrop-filter:blur(12px);
+  box-shadow:0 12px 40px rgba(0,0,0,.4);
+  animation:float 7s ease-in-out 2s infinite;
+  min-width:140px;
+}
+.cf-label { font-size:.62rem; color:var(--muted2); letter-spacing:1px; text-transform:uppercase; margin-bottom:5px; }
+.cf-val   { font-size:1rem; font-weight:600; color:var(--accent2); }
+.cf-sub   { font-size:.7rem; color:var(--muted); }
+
+/* ═══════════════════════════════════════════════
+   SECTION BASE
+═══════════════════════════════════════════════ */
+.section { padding:6rem 3rem; }
+.section-inner { max-width:1200px; margin:0 auto; }
+
+.section-eyebrow {
+  font-size:.68rem; color:var(--accent2);
+  letter-spacing:3px; text-transform:uppercase;
+  text-align:center; margin-bottom:.8rem;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+}
+.section-eyebrow::before, .section-eyebrow::after {
+  content:''; height:1px; width:40px; background:rgba(96,165,250,.3);
+}
+
+.section-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(2rem,3.5vw,2.8rem);
+  font-weight:300; text-align:center; margin-bottom:.6rem;
+  color:var(--white);
+}
+.section-title strong { font-weight:700; color:var(--accent2); }
+.section-title em { font-style:italic; }
+
+.section-sub {
+  text-align:center; color:var(--muted); font-size:.9rem;
+  max-width:520px; margin:0 auto 3.5rem; line-height:1.8;
+}
+
+/* ═══════════════════════════════════════════════
+   SERVICES
+═══════════════════════════════════════════════ */
+#services { background:var(--navy2); }
+
+.services-grid {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:1rem;
+}
+.svc-card {
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--border2);
+  border-radius:16px; padding:1.8rem 1.5rem;
+  cursor:pointer; position:relative; overflow:hidden;
+  transition:all .3s cubic-bezier(.16,1,.3,1);
+}
+.svc-card::before {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(96,165,250,.3), transparent);
+  opacity:0; transition:opacity .3s;
+}
+.svc-card:hover {
+  background:var(--card);
+  border-color:rgba(59,130,246,.3);
+  transform:translateY(-6px);
+  box-shadow:0 20px 50px rgba(0,0,0,.3), 0 0 0 1px rgba(59,130,246,.15);
+}
+.svc-card:hover::before { opacity:1; }
+
+.svc-icon-wrap {
+  width:52px; height:52px; border-radius:14px;
+  background:linear-gradient(135deg, var(--glow2), rgba(59,130,246,.05));
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; margin-bottom:1.2rem;
+  transition:all .3s;
+}
+.svc-card:hover .svc-icon-wrap {
+  background:linear-gradient(135deg, rgba(59,130,246,.15), rgba(59,130,246,.05));
+  border-color:rgba(59,130,246,.3);
+}
+.svc-title { font-size:.95rem; font-weight:500; margin-bottom:.5rem; }
+.svc-desc  { font-size:.8rem; color:var(--muted); line-height:1.75; margin-bottom:1rem; }
+.svc-link  { font-size:.78rem; color:var(--accent2); font-weight:500;
+  display:inline-flex; align-items:center; gap:5px;
+  opacity:0; transform:translateX(-8px);
+  transition:all .3s;
+}
+.svc-card:hover .svc-link { opacity:1; transform:translateX(0); }
+
+/* ═══════════════════════════════════════════════
+   STATS BAR
+═══════════════════════════════════════════════ */
+.stats-bar {
+  background:linear-gradient(135deg, var(--navy3), var(--navy2));
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  padding:2.5rem 3rem;
+}
+.stats-bar-inner {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:1rem;
+}
+.stat-box {
+  text-align:center; padding:1.2rem;
+  border-right:1px solid var(--border2);
+}
+.stat-box:last-child { border-right:none; }
+.stat-big {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.4rem; font-weight:700;
+  color:var(--accent2); line-height:1; margin-bottom:6px;
+  animation:countUp .6s ease forwards;
+}
+.stat-label { font-size:.7rem; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+
+/* ═══════════════════════════════════════════════
+   DOCTORS
+═══════════════════════════════════════════════ */
+#doctors { background:var(--navy); }
+
+.doctors-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1.2rem;
+}
+.doc-card {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:20px; padding:2rem 1.4rem;
+  text-align:center; cursor:pointer;
+  position:relative; overflow:hidden;
+  transition:all .3s cubic-bezier(.16,1,.3,1);
+}
+.doc-card::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 50% 0%, rgba(59,130,246,.06), transparent 60%);
+  opacity:0; transition:opacity .3s;
+}
+.doc-card:hover {
+  border-color:rgba(59,130,246,.3);
+  transform:translateY(-8px);
+  box-shadow:0 30px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(59,130,246,.12);
+}
+.doc-card:hover::after { opacity:1; }
+
+.doc-card-avatar {
+  width:72px; height:72px; border-radius:18px;
+  margin:0 auto 1.2rem;
+  display:flex; align-items:center; justify-content:center;
+  font-size:34px; position:relative;
+  background:linear-gradient(135deg, var(--glow2), var(--navy3));
+}
+.doc-card-avatar::before {
+  content:''; position:absolute; inset:-2px; border-radius:20px;
+  background:linear-gradient(135deg, var(--accent), transparent);
+  z-index:-1; opacity:.5;
+}
+.doc-card-avatar.unavailable::before { background:linear-gradient(135deg, rgba(239,68,68,.4), transparent); }
+
+.doc-card-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem; font-weight:600; margin-bottom:4px;
+}
+.doc-card-spec { font-size:.75rem; color:var(--accent3); margin-bottom:3px; letter-spacing:.4px; }
+.doc-card-exp  { font-size:.72rem; color:var(--muted2); margin-bottom:1.2rem; }
+.doc-status {
+  display:inline-flex; align-items:center; gap:5px;
+  border-radius:20px; padding:4px 12px; font-size:.72rem; font-weight:500;
+}
+.doc-status.avail { background:rgba(34,197,94,.1); color:var(--green); border:1px solid rgba(34,197,94,.2); }
+.doc-status.full  { background:rgba(239,68,68,.1);  color:var(--red);   border:1px solid rgba(239,68,68,.2); }
+.status-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.status-dot.g { background:var(--green); animation:pulse 2s infinite; }
+.status-dot.r { background:var(--red); }
+
+/* ═══════════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════════ */
+#contact { background:var(--navy2); }
+
+.contact-grid {
+  display:grid; grid-template-columns:1fr 1.1fr;
+  gap:3.5rem; align-items:start;
+}
+
+/* info side */
+.contact-label {
+  font-size:.68rem; color:var(--accent2);
+  letter-spacing:3px; text-transform:uppercase; margin-bottom:1rem;
+}
+.contact-h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,3vw,2.6rem);
+  font-weight:300; margin-bottom:1rem; color:var(--white);
+}
+.contact-h2 strong { font-weight:700; color:var(--accent2); }
+.contact-desc { font-size:.9rem; color:var(--muted); line-height:1.85; margin-bottom:2.5rem; }
+
+.contact-items { display:flex; flex-direction:column; gap:1rem; margin-bottom:2.5rem; }
+.c-item { display:flex; gap:14px; align-items:flex-start; }
+.c-icon {
+  width:44px; height:44px; border-radius:12px; flex-shrink:0;
+  background:var(--glow2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+  transition:all .2s;
+}
+.c-item:hover .c-icon { background:rgba(59,130,246,.12); border-color:rgba(59,130,246,.3); }
+.c-text-label { font-size:.68rem; color:var(--muted2); letter-spacing:.5px; margin-bottom:2px; text-transform:uppercase; }
+.c-text-val   { font-size:.9rem; font-weight:500; }
+
+.wa-cta {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  background:linear-gradient(135deg, #22C55E, #16A34A);
+  color:#fff; padding:.9rem 1.5rem; border-radius:12px;
+  text-decoration:none; font-weight:500; font-size:.9rem;
+  box-shadow:0 8px 24px rgba(34,197,94,.25);
+  transition:transform .15s, box-shadow .15s;
+}
+.wa-cta:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(34,197,94,.3); }
+
+/* form */
+.form-box {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:24px; padding:2.2rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.3);
+  position:relative; overflow:hidden;
+}
+.form-box::before {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(59,130,246,.4), transparent);
+}
+
+.form-title { font-size:1rem; font-weight:500; margin-bottom:1.8rem; color:var(--white); }
+
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+.form-group { margin-bottom:1rem; }
+.form-label {
+  display:block; font-size:.72rem; color:var(--muted);
+  margin-bottom:6px; letter-spacing:.4px;
+}
+.form-input, .form-select, .form-textarea {
+  width:100%; background:rgba(255,255,255,.04);
+  border:1px solid var(--border2); border-radius:10px;
+  padding:.65rem 1rem; font-size:.88rem;
+  font-family:'Outfit',sans-serif;
+  color:var(--white); outline:none;
+  transition:border-color .2s, background .2s;
+}
+.form-input::placeholder { color:var(--muted2); }
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color:rgba(59,130,246,.5);
+  background:rgba(59,130,246,.04);
+}
+.form-select { background-color:var(--card2); }
+.form-select option { background:var(--card2); }
+.form-textarea { resize:vertical; min-height:80px; }
+
+.form-submit {
+  width:100%; margin-top:.5rem;
+  background:linear-gradient(135deg, var(--accent), #1D4ED8);
+  color:#fff; border:none; border-radius:12px;
+  padding:.95rem; font-size:.9rem; font-weight:500;
+  font-family:'Outfit',sans-serif; cursor:pointer;
+  letter-spacing:.3px;
+  box-shadow:0 8px 24px var(--glow);
+  transition:transform .15s, box-shadow .15s;
+  position:relative; overflow:hidden;
+}
+.form-submit::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);
+}
+.form-submit:hover { transform:translateY(-2px); box-shadow:0 12px 32px var(--glow); }
+
+/* success */
+.form-success {
+  text-align:center; padding:3rem 1rem;
+  display:none;
+  animation:fadeUp .5s ease forwards;
+}
+.form-success.show { display:block; }
+.success-icon { font-size:3.5rem; margin-bottom:1rem; }
+.success-title { font-family:'Cormorant Garamond',serif; font-size:1.6rem; margin-bottom:.5rem; }
+.success-sub   { font-size:.88rem; color:var(--muted); }
+.btn-reset {
+  margin-top:1.5rem; background:transparent;
+  border:1px solid var(--border2); color:var(--muted);
+  padding:.5rem 1.3rem; border-radius:8px; cursor:pointer;
+  font-family:'Outfit',sans-serif; font-size:.82rem;
+  transition:border-color .2s;
+}
+.btn-reset:hover { border-color:rgba(96,165,250,.3); }
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  background:var(--navy); padding:3.5rem 3rem 1.8rem;
+  border-top:1px solid var(--border);
+}
+.footer-inner {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:3rem; margin-bottom:3rem;
+}
+.footer-logo-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem; color:var(--white); margin-bottom:.5rem;
+  display:flex; align-items:center; gap:10px;
+}
+.footer-logo-icon {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),#1D4ED8);
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.footer-desc { font-size:.82rem; color:var(--muted2); line-height:1.8; max-width:280px; margin-bottom:1.5rem; }
+.social-row { display:flex; gap:.6rem; }
+.soc-btn {
+  width:36px; height:36px; border-radius:9px;
+  border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+  text-decoration:none; transition:all .2s; cursor:pointer;
+}
+.soc-btn:hover { border-color:rgba(59,130,246,.4); background:var(--glow2); }
+
+.footer-col-title {
+  font-size:.72rem; color:var(--accent2);
+  letter-spacing:2px; text-transform:uppercase;
+  margin-bottom:1.2rem; font-weight:500;
+}
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:.6rem; }
+.footer-col ul li a {
+  color:var(--muted2); text-decoration:none;
+  font-size:.82rem; transition:color .2s;
+}
+.footer-col ul li a:hover { color:var(--accent3); }
+.footer-col p { color:var(--muted2); font-size:.82rem; line-height:1.8; }
+
+.footer-bottom {
+  max-width:1200px; margin:0 auto;
+  border-top:1px solid var(--border2); padding-top:1.5rem;
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:.8rem;
+}
+.footer-bottom p { font-size:.76rem; color:var(--muted2); }
+.footer-bottom span { color:var(--accent3); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width:1024px) {
+  .footer-inner { grid-template-columns:1fr 1fr; gap:2rem; }
+  .doctors-grid { grid-template-columns:repeat(2,1fr); }
+  .hero-inner   { grid-template-columns:1fr; }
+  .hero-right   { display:none; }
+}
+
+@media (max-width:768px) {
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  #navbar { padding:1rem 1.5rem; }
+  #navbar.scrolled { padding:.8rem 1.5rem; }
+
+  .section { padding:4rem 1.5rem; }
+  #hero { padding:5.5rem 1.5rem 3rem; }
+
+  .services-grid { grid-template-columns:1fr; }
+  .contact-grid  { grid-template-columns:1fr; }
+  .stats-bar     { padding:2rem 1.5rem; }
+  .stats-bar-inner { grid-template-columns:repeat(2,1fr); }
+  .stat-box      { border-right:none; border-bottom:1px solid var(--border2); padding:.8rem; }
+  .stats-bar-inner .stat-box:nth-child(odd) { border-right:1px solid var(--border2); }
+
+  .hero-btns { flex-direction:column; align-items:flex-start; }
+  .btn-primary, .btn-secondary { width:100%; text-align:center; max-width:320px; }
+  .hero-stats { gap:1.5rem; }
+
+  .form-row { grid-template-columns:1fr; }
+  .footer-inner { grid-template-columns:1fr; gap:2rem; }
+  .footer-bottom { flex-direction:column; text-align:center; }
+
+  .card-float-1, .card-float-2 { display:none; }
+}
+
+@media (max-width:480px) {
+  .doctors-grid { grid-template-columns:1fr; }
+  .stats-bar-inner { grid-template-columns:1fr 1fr; }
+  h1.hero-title { font-size:2.2rem; }
+  .services-grid { grid-template-columns:1fr; }
+  .hero-stats { gap:1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ NAVBAR ════ -->
+<nav id="navbar">
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">✚</div>
+    <div>
+      <div class="nav-brand-name">Clinique Première</div>
+      <div class="nav-brand-sub">Lomé · Togo</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#doctors">Médecins</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact">Urgences 24h/7</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+    Prendre RDV
+  </button>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#doctors"  onclick="closeMobile()">Médecins</a>
+  <a href="#contact"  onclick="closeMobile()">Contact</a>
+  <a href="#contact"  onclick="closeMobile()" class="m-btn">📅 Prendre rendez-vous</a>
+</div>
+
+<!-- ════ HERO ════ -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="hero-inner">
+    <!-- left -->
+    <div>
+      <div class="hero-badge anim-fade-up">
+        <span class="live-dot"></span>
+        Urgences ouvertes 24h/24 — 7j/7
+      </div>
+
+      <h1 class="hero-title anim-fade-up-2">
+        Votre santé,<br>
+        notre priorité<br>
+        <span class="shimmer-text">absolue.</span>
+      </h1>
+
+      <p class="hero-desc anim-fade-up-3">
+        Clinique Première vous offre des soins d'excellence avec une équipe de
+        15 médecins spécialistes, un équipement de dernière génération et un
+        accompagnement humain attentionné à chaque étape.
+      </p>
+
+      <div class="hero-btns anim-fade-up-4">
+        <a href="#contact" class="btn-primary">📅 Prendre rendez-vous</a>
+        <a href="tel:+22890001122" class="btn-secondary">📞 +228 90 00 11 22</a>
+      </div>
+
+      <div class="hero-stats anim-fade-up-4">
+        <div class="stat-item"><div class="stat-val">12 000+</div><div class="stat-lbl">Patients traités</div></div>
+        <div class="stat-item"><div class="stat-val">98%</div><div class="stat-lbl">Satisfaction</div></div>
+        <div class="stat-item"><div class="stat-val">24/7</div><div class="stat-lbl">Urgences</div></div>
+        <div class="stat-item"><div class="stat-val">15+</div><div class="stat-lbl">Spécialistes</div></div>
+      </div>
+    </div>
+
+    <!-- right — visual -->
+    <div class="hero-right">
+      <div class="hero-main-card">
+        <div class="hmc-header">
+          <div class="hmc-icon">🏥</div>
+          <div>
+            <div class="hmc-title">Disponibilité</div>
+            <div class="hmc-sub">Médecins d'aujourd'hui</div>
+          </div>
+        </div>
+        <div class="hmc-doc-row">
+          <div class="doc-left">
+            <div class="doc-avatar">👩‍⚕️</div>
+            <div><div class="doc-name">Dr. Ama Koffi</div><div class="doc-spec">Médecine Générale</div></div>
+          </div>
+          <span class="avail-badge green">Dispo</span>
+        </div>
+        <div class="hmc-doc-row">
+          <div class="doc-left">
+            <div class="doc-avatar">👨‍⚕️</div>
+            <div><div class="doc-name">Dr. Kofi Mensah</div><div class="doc-spec">Cardiologie</div></div>
+          </div>
+          <span class="avail-badge green">Dispo</span>
+        </div>
+        <div class="hmc-doc-row">
+          <div class="doc-left">
+            <div class="doc-avatar">👩‍⚕️</div>
+            <div><div class="doc-name">Dr. Séna Agbé</div><div class="doc-spec">Pédiatrie</div></div>
+          </div>
+          <span class="avail-badge red">Complet</span>
+        </div>
+        <div class="hmc-doc-row">
+          <div class="doc-left">
+            <div class="doc-avatar">👨‍⚕️</div>
+            <div><div class="doc-name">Dr. Yao Dossou</div><div class="doc-spec">Chirurgie</div></div>
+          </div>
+          <span class="avail-badge green">Dispo</span>
+        </div>
+      </div>
+
+      <div class="card-float-1">
+        <div class="cf-label">Urgences</div>
+        <div class="cf-val">24h / 7j</div>
+        <div class="cf-sub">Toujours disponible</div>
+      </div>
+      <div class="card-float-2">
+        <div class="cf-label">Satisfaction</div>
+        <div class="cf-val">98% ★★★★★</div>
+        <div class="cf-sub">Sur 3 400 avis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ STATS BAR ════ -->
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-box"><div class="stat-big">12 000+</div><div class="stat-label">Patients traités</div></div>
+    <div class="stat-box"><div class="stat-big">15+</div><div class="stat-label">Spécialistes</div></div>
+    <div class="stat-box"><div class="stat-big">98%</div><div class="stat-label">Taux satisfaction</div></div>
+    <div class="stat-box"><div class="stat-big">8 ans</div><div class="stat-label">D'excellence</div></div>
+  </div>
+</div>
+
+<!-- ════ SERVICES ════ -->
+<section class="section" id="services">
+  <div class="section-inner">
+    <div class="section-eyebrow">Nos Spécialités</div>
+    <h2 class="section-title">Des soins <strong>d'excellence</strong></h2>
+    <p class="section-sub">Diagnostic, traitement et suivi par des médecins experts dans leurs domaines, avec un équipement médical de pointe.</p>
+    <div class="services-grid">
+      <div class="svc-card">
+        <div class="svc-icon-wrap">🫀</div>
+        <div class="svc-title">Cardiologie</div>
+        <div class="svc-desc">Diagnostics avancés, ECG numérique, échocardiographie et suivi cardio personnalisé.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon-wrap">🧬</div>
+        <div class="svc-title">Analyses & Biologie</div>
+        <div class="svc-desc">Laboratoire interne haute précision, résultats transmis en moins de 2 heures.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon-wrap">👶</div>
+        <div class="svc-title">Pédiatrie</div>
+        <div class="svc-desc">Soins dédiés aux enfants de 0 à 16 ans, vaccinations complètes et suivi de croissance.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon-wrap">🦷</div>
+        <div class="svc-title">Stomatologie</div>
+        <div class="svc-desc">Soins dentaires complets, implants, orthodontie et esthétique dentaire premium.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon-wrap">🧠</div>
+        <div class="svc-title">Neurologie</div>
+        <div class="svc-desc">Consultation et prise en charge des pathologies neurologiques complexes.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon-wrap">📱</div>
+        <div class="svc-title">Télémédecine</div>
+        <div class="svc-desc">Consultation vidéo HD disponible 7j/7, depuis votre domicile ou bureau.</div>
+        <div class="svc-link">Consulter <span>→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ DOCTORS ════ -->
+<section class="section" id="doctors">
+  <div class="section-inner">
+    <div class="section-eyebrow">Notre Équipe</div>
+    <h2 class="section-title">Des médecins <strong>experts</strong></h2>
+    <p class="section-sub">Une équipe pluridisciplinaire de spécialistes engagés pour votre santé, avec des décennies d'expérience cumulée.</p>
+    <div class="doctors-grid">
+      <div class="doc-card">
+        <div class="doc-card-avatar">👩‍⚕️</div>
+        <div class="doc-card-name">Dr. Ama Koffi</div>
+        <div class="doc-card-spec">Médecine Générale</div>
+        <div class="doc-card-exp">15 ans d'expérience</div>
+        <div class="doc-status avail">
+          <span class="status-dot g"></span> Disponible
+        </div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-card-avatar">👨‍⚕️</div>
+        <div class="doc-card-name">Dr. Kofi Mensah</div>
+        <div class="doc-card-spec">Cardiologie</div>
+        <div class="doc-card-exp">20 ans d'expérience</div>
+        <div class="doc-status avail">
+          <span class="status-dot g"></span> Disponible
+        </div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-card-avatar unavailable">👩‍⚕️</div>
+        <div class="doc-card-name">Dr. Séna Agbé</div>
+        <div class="doc-card-spec">Pédiatrie</div>
+        <div class="doc-card-exp">12 ans d'expérience</div>
+        <div class="doc-status full">
+          <span class="status-dot r"></span> Agenda complet
+        </div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-card-avatar">👨‍⚕️</div>
+        <div class="doc-card-name">Dr. Yao Dossou</div>
+        <div class="doc-card-spec">Chirurgie Générale</div>
+        <div class="doc-card-exp">18 ans d'expérience</div>
+        <div class="doc-status avail">
+          <span class="status-dot g"></span> Disponible
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CONTACT ════ -->
+<section class="section" id="contact">
+  <div class="section-inner">
+    <div class="section-eyebrow">Contact & Rendez-vous</div>
+    <div class="contact-grid">
+      <!-- info -->
+      <div>
+        <h2 class="contact-h2">Prenez <strong>rendez-vous</strong></h2>
+        <p class="contact-desc">
+          Notre équipe vous rappelle dans les 30 minutes pour confirmer votre consultation.
+          Urgences prises en charge immédiatement.
+        </p>
+        <div class="contact-items">
+          <div class="c-item">
+            <div class="c-icon">📍</div>
+            <div><div class="c-text-label">Adresse</div><div class="c-text-val">Avenue de la Libération, Lomé, Togo</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">📞</div>
+            <div><div class="c-text-label">Téléphone</div><div class="c-text-val">+228 90 00 11 22</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">💬</div>
+            <div><div class="c-text-label">WhatsApp</div><div class="c-text-val">+228 90 00 11 22</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">🕐</div>
+            <div><div class="c-text-label">Urgences</div><div class="c-text-val">24h/24 — 7 jours sur 7</div></div>
+          </div>
+        </div>
+        <a href="https://wa.me/22890001122" class="wa-cta">
+          💬 Contacter via WhatsApp
+        </a>
+      </div>
+
+      <!-- form -->
+      <div class="form-box">
+        <div id="formBody">
+          <div class="form-title">Formulaire de rendez-vous</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nom complet</label>
+              <input class="form-input" placeholder="Jean Kofi" id="f-nom">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone / WhatsApp</label>
+              <input class="form-input" placeholder="+228 90 00 00 00" id="f-tel">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date souhaitée</label>
+              <input class="form-input" type="date" id="f-date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Heure</label>
+              <input class="form-input" type="time" value="09:00" id="f-time">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Spécialité souhaitée</label>
+            <select class="form-select" id="f-spec">
+              <option value="">Choisir une spécialité</option>
+              <option>Cardiologie</option>
+              <option>Analyses & Biologie</option>
+              <option>Pédiatrie</option>
+              <option>Stomatologie</option>
+              <option>Neurologie</option>
+              <option>Télémédecine</option>
+              <option>Médecine Générale</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message (optionnel)</label>
+            <textarea class="form-textarea" placeholder="Décrivez brièvement vos symptômes ou questions..."></textarea>
+          </div>
+          <button class="form-submit" onclick="submitForm()">
+            Envoyer ma demande →
+          </button>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <div class="success-icon">✅</div>
+          <div class="success-title">Demande envoyée !</div>
+          <p class="success-sub">Notre équipe vous rappelle dans les 30 minutes pour confirmer votre rendez-vous.</p>
+          <button class="btn-reset" onclick="resetForm()">Nouvelle demande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo-name">
+        <div class="footer-logo-icon">✚</div>
+        Clinique Première
+      </div>
+      <p class="footer-desc">Soins d'excellence, équipe pluridisciplinaire et accompagnement humain à chaque étape de votre parcours de santé.</p>
+      <div class="social-row">
+        <div class="soc-btn">📘</div>
+        <div class="soc-btn">📸</div>
+        <div class="soc-btn">💬</div>
+        <div class="soc-btn">🐦</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navigation</div>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#doctors">Médecins</a></li>
+        <li><a href="#contact">Rendez-vous</a></li>
+        <li><a href="#">Urgences</a></li>
+        <li><a href="#">Télémédecine</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Spécialités</div>
+      <ul>
+        <li><a href="#">Cardiologie</a></li>
+        <li><a href="#">Pédiatrie</a></li>
+        <li><a href="#">Neurologie</a></li>
+        <li><a href="#">Chirurgie</a></li>
+        <li><a href="#">Stomatologie</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Informations</div>
+      <p>Avenue de la Libération<br>Lomé, Togo<br><br>+228 90 00 11 22<br><br>Lun–Ven : 7h–20h<br>Sam : 8h–18h<br>Urgences : 24h/7</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 <span>Clinique Première</span> · Lomé, Togo · Tous droits réservés</p>
+    <p>Conçu et développé par <span>[Votre Nom] — Développeur Web Full Stack</span></p>
+  </div>
+</footer>
+
+<script>
+// ── NAVBAR SCROLL
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── HAMBURGER
+const ham = document.getElementById('hamburger');
+const mob = document.getElementById('mobileMenu');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mob.classList.toggle('open');
+});
+function closeMobile() {
+  ham.classList.remove('open');
+  mob.classList.remove('open');
+}
+
+// ── FORM
+function submitForm() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const tel = document.getElementById('f-tel').value.trim();
+  if (!nom || !tel) {
+    document.getElementById('f-nom').style.borderColor = nom ? '' : 'rgba(239,68,68,.5)';
+    document.getElementById('f-tel').style.borderColor = tel ? '' : 'rgba(239,68,68,.5)';
+    return;
+  }
+  document.getElementById('formBody').style.display = 'none';
+  document.getElementById('formSuccess').classList.add('show');
+}
+function resetForm() {
+  document.getElementById('formBody').style.display = 'block';
+  document.getElementById('formSuccess').classList.remove('show');
+  ['f-nom','f-tel','f-date','f-spec'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.style.borderColor = ''; }
+  });
+}
+
+// ── SMOOTH SCROLL for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({behavior:'smooth'}); }
+    closeMobile();
+  });
+});
+
+// ── INTERSECTION OBSERVER — fade in sections
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.svc-card, .doc-card, .stat-box').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity .5s ease, transform .5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
